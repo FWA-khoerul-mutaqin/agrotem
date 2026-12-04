@@ -28,6 +28,21 @@
                 <xpath expr="//field[@name='cdp_qty']" position="attributes">
                     <attribute name="invisible">print_format != '10x8cm' or move_quantity == 'move'</attribute>
                 </xpath>
+                <xpath expr="//field[@name='cdp_product_version']" position="attributes">
+                    <attribute name="invisible">print_format != '10x8cm' or move_quantity == 'move' or context.get('active_model') == 'stock.picking'</attribute>
+                </xpath>
+                <xpath expr="//field[@name='pricelist_id']" position="attributes">
+                    <attribute name="invisible">context.get('active_model') == 'stock.picking' </attribute>
+                </xpath>
+                <xpath expr="//field[@name='cdp_qty']" position="attributes">
+                    <attribute name="invisible">context.get('active_model') == 'stock.picking' </attribute>
+                </xpath>
+                <xpath expr="//field[@name='custom_quantity']" position="attributes">
+                    <attribute name="invisible">context.get('active_model') == 'stock.picking' </attribute>
+                </xpath>
+                <xpath expr="//field[@name='move_quantity']" position="attributes">
+                    <attribute name="invisible">context.get('active_model') == 'stock.picking' </attribute>
+                </xpath>
             </field>
         </record>
     </data>

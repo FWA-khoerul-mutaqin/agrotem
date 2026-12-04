@@ -3,7 +3,7 @@
     <template id="report_productlabel_10x8cm">
         <t t-call="web.html_container">
             <t t-foreach="quantity.items()" t-as="item">
-                <t t-set="product" t-value="env['product.product'].browse(int(item[0]))"/>
+                <t t-set="product" t-value="env['product.product'].browse(int(item[1].get('product_id') or item[0]))"/>
                 <t t-set="barcode" t-value="item[1]['barcode']"/>
                 <t t-set="qty" t-value="item[1]['qty']"/>
                 <t t-set="cdp_product_version" t-value="item[1]['cdp_product_version']"/>

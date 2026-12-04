@@ -109,6 +109,27 @@ class ProductLabelLayout(models.TransientModel):
             raise UserError(_("No product selected."))
 
         quantity = {}
+        if self.move_ids.picking_id:
+            # Transfer: one label per stock move, showing that move's quantity
+            # (e.g. moves of 4 / 4 / 3 -> 3 labels with Q'ty 4, 4 and 3)
+            moves = self.move_ids.filtered(
+                lambda m: m.state != "cancel" and m.product_id in products
+            )
+            for move in moves.sorted(lambda m: (m.sequence, m.id)):
+                product = move.product_id
+                barcode = product.barcode or product.default_code
+                label_qty = self._cdp_get_move_qty(move)
+                if not barcode or not label_qty:
+                    continue
+                quantity[f"move_{move.id}"] = {
+                    "product_id": product.id,
+                    "barcode": barcode,
+                    "qty": 1,
+                    "label_qty": label_qty,
+                    "cdp_product_version": cdp_product_version,
+                }
+            products = self.env["product.product"]
+
         for product in products:
             barcode = product.barcode or product.default_code
             if not barcode:
@@ -127,6 +148,7 @@ class ProductLabelLayout(models.TransientModel):
                 continue
 
             quantity[str(product.id)] = {
+                "product_id": product.id,
                 "barcode": barcode,
                 "qty": print_count,
                 "label_qty": label_qty,
