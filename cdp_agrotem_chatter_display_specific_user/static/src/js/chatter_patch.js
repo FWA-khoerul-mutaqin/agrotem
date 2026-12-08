@@ -6,6 +6,7 @@ import { session } from "@web/session";
 import { FormController } from '@web/views/form/form_controller';
 import { jsonrpc } from "@web/core/network/rpc_service";
 import { onWillStart } from "@odoo/owl";
+const CHATTER_RATIO = 0.10;
 
 patch(FormController.prototype, {
     setup() {
@@ -92,18 +93,21 @@ patch(FormController.prototype, {
                     $chatterarea.find(".o-mail-Chatter-topbar").css({"display": "flex", "flex-wrap": "wrap"});
 
                 } else if (window.innerWidth > 3400) {
-                    console.log("[ODOO LAYOUT] SUPER ULTRAWIDE MODE");
-                    $formrenderer.attr('style', 'flex: 1 1 auto !important; width: 90% !important; max-width: 90% !important; padding: 0 !important;');
-                    
-                    $sheet.attr('style', 'width: 100% !important; max-width: 100% !important; margin: 0 !important;');
-                    
-                    $sheet.find(".o_form_sheet").attr('style', 'width: 2800px !important; max-width: 2800px !important; margin: 0 auto !important; border-right: 1px solid #dee2e6 !important;');
+                    console.log("[ODOO LAYOUT] SUPER ULTRAWIDE MODE (chatter 10%)");
+                    const chatterWidth = Math.round(window.innerWidth * CHATTER_RATIO); // 3440 -> 344px
+                    $form.addClass("o_chatter_ratio"); // narrow-chatter CSS in chatter_adjustment.scss
+
+                    // renderer = form + chatter, so it stays 100% wide
+                    $formrenderer.attr('style', 'flex: 1 1 auto !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; padding: 0 !important;');
+                    // form takes what the chatter leaves (90%)
+                    $sheet.attr('style', 'flex: 1 1 auto !important; width: auto !important; max-width: 100% !important; min-width: 0 !important; margin: 0 !important;');
+                    $sheet.find(".o_form_sheet").attr('style', 'width: 2800px !important; max-width: 100% !important; margin: 0 auto !important; border-right: 1px solid #dee2e6 !important;');
 
                     $chatterarea.css({
-                        flex: "0 0 600px",
-                        width: "600px",
-                        maxWidth: "600px",
-                        minWidth: "600px",
+                        flex: `0 0 ${chatterWidth}px`,
+                        width: `${chatterWidth}px`,
+                        maxWidth: `${chatterWidth}px`,
+                        minWidth: `${chatterWidth}px`,
                         overflowX: "hidden",
 
                         height: "calc(100vh - 60px)",
