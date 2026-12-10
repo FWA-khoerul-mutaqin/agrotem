@@ -6,7 +6,6 @@ import { session } from "@web/session";
 import { FormController } from '@web/views/form/form_controller';
 import { jsonrpc } from "@web/core/network/rpc_service";
 import { onWillStart } from "@odoo/owl";
-const CHATTER_RATIO = 0.10;
 
 patch(FormController.prototype, {
     setup() {
@@ -58,7 +57,7 @@ patch(FormController.prototype, {
                 $form.addClass("o_chatter_small_side");
                 $chatterarea.addClass("o-aside").removeClass("o-bottom");
                 if (window.innerWidth > 1920 && window.innerWidth <= 3400) {
-                    console.log("[ODOO LAYOUT] ULTRAWIDE MODE");                    
+                    console.log("Ultrawide Detected: Applying 2800px Layout");
                     const chatterWidth = 600;
 
                     const screenWidth = window.innerWidth;
@@ -77,10 +76,10 @@ patch(FormController.prototype, {
                     `);
 
                     $chatterarea.css({
-                        flex: "0 0 600px",
-                        width: "600px",
-                        maxWidth: "600px",
-                        minWidth: "600px",
+                        flex: "0 0 10%",
+                        width: "10%",
+                        maxWidth: "10%",
+                        minWidth: "0",
                         overflowX: "hidden",
 
                         height: "calc(100vh - 60px)",
@@ -93,21 +92,22 @@ patch(FormController.prototype, {
                     $chatterarea.find(".o-mail-Chatter-topbar").css({"display": "flex", "flex-wrap": "wrap"});
 
                 } else if (window.innerWidth > 3400) {
-                    console.log("[ODOO LAYOUT] SUPER ULTRAWIDE MODE (chatter 10%)");
-                    const chatterWidth = Math.round(window.innerWidth * CHATTER_RATIO); // 3440 -> 344px
-                    $form.addClass("o_chatter_ratio"); // narrow-chatter CSS in chatter_adjustment.scss
-
-                    // renderer = form + chatter, so it stays 100% wide
+                    console.log("Super Ultrawide Detected: chatter 10%");
+                    // renderer holds sheet + chatter, so it must use the full width
+                    // (also lifts Odoo's 2600px max-width on the renderer)
                     $formrenderer.attr('style', 'flex: 1 1 auto !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; padding: 0 !important;');
-                    // form takes what the chatter leaves (90%)
-                    $sheet.attr('style', 'flex: 1 1 auto !important; width: auto !important; max-width: 100% !important; min-width: 0 !important; margin: 0 !important;');
-                    $sheet.find(".o_form_sheet").attr('style', 'width: 2800px !important; max-width: 100% !important; margin: 0 auto !important; border-right: 1px solid #dee2e6 !important;');
+
+                    // sheet area takes what the chatter leaves (90%)
+                    $sheet.attr('style', 'flex: 1 1 0 !important; width: auto !important; max-width: none !important; min-width: 0 !important; margin: 0 !important;');
+
+                    // no fixed 2800px: the sheet fills its area, so nothing overflows
+                    $sheet.find(".o_form_sheet").attr('style', 'width: auto !important; max-width: none !important; min-width: 0 !important; border-right: 1px solid #dee2e6 !important;');
 
                     $chatterarea.css({
-                        flex: `0 0 ${chatterWidth}px`,
-                        width: `${chatterWidth}px`,
-                        maxWidth: `${chatterWidth}px`,
-                        minWidth: `${chatterWidth}px`,
+                        flex: "0 0 10%",
+                        width: "10%",
+                        maxWidth: "10%",
+                        minWidth: "0",
                         overflowX: "hidden",
 
                         height: "calc(100vh - 60px)",
@@ -118,93 +118,19 @@ patch(FormController.prototype, {
                     
                     $chatterarea.find(".o-mail-Chatter").css("overflow-x", "hidden");
                     $chatterarea.find(".o-mail-Chatter-topbar").css({"display": "flex", "flex-wrap": "wrap"});
-
                 } else {
                     console.log("Standard Screen Detected: Using Normal Sidebar");
-                    const screenWidth = window.innerWidth;
-                    const screenHeight = window.innerHeight;
-                    const chatterWidth = 600;
-                    const availableWidth = screenWidth - chatterWidth;
-                    // Target size
-                    const baseWidth = 1920;
-                    const baseHeight = 1080;
-
-                    // Count zoom factor based on available width and height
-                    const zoomX = availableWidth / baseWidth;
-                    const zoomY = screenHeight / baseHeight;
-
-                    const autoZoom = Math.min(1, zoomX, zoomY);
-
-                    // Limit minimum zoom
-                    const finalZoom = Math.max(0.65, autoZoom);
-
-                    // CSS `zoom` scales the element's own width too: an element with
-                    // `width: W; zoom: z` is drawn W * z px wide. So:
-                    //  - the chatter really takes chatterWidth * zoom px on screen
-                    //  - the renderer needs width / zoom to fill the remaining space
-                    // Before, the sheet (availableWidth / zoom) was wider than the
-                    // renderer (availableWidth * zoom) -> right part of order lines hidden.
-                    const visibleFormWidth = screenWidth - chatterWidth * finalZoom;
-                    const rendererCssWidth = Math.floor(visibleFormWidth / finalZoom);
-                    const sheetMaxWidth = Math.min(rendererCssWidth, 1920);
-
-                    // FORM RENDERER
-                    $formrenderer.attr("style", `
-                        flex: 1 1 auto !important;
-                        width: ${rendererCssWidth}px !important;
-                        max-width: ${rendererCssWidth}px !important;
-                        min-width: 0 !important;
-                        padding: 0 !important;
-                        zoom: ${finalZoom} !important;
-                    `);
-
-                    // SHEET CONTAINER
-                    $sheet.attr("style", `
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        margin: 0 !important;
-                    `);
-
-                    // FORM SHEET
-                    $sheet.find(".o_form_sheet").attr("style", `
-                        width: ${sheetMaxWidth}px !important;
-                        max-width: ${sheetMaxWidth}px !important;
-                        margin: 0 auto !important;
-                        border-right: 1px solid #dee2e6 !important;
-                    `);
-
-                    // CHATTER
+                    $formrenderer.attr('style', '');
+                    $sheet.attr('style', '');
+                    $sheet.find(".o_form_sheet").attr('style', '');
                     $chatterarea.css({
-                        flex: "0 0 600px",
-                        width: "600px",
-                        maxWidth: "600px",
-                        minWidth: "600px",
                         height: "calc(100vh - 60px)",
-                        overflowX: "hidden",
                         overflowY: "auto",
+                        overflowX: "hidden",
                         position: "sticky",
-                        top: "0",
-                        zoom: finalZoom
+                        top: "0"
                     });
-
-                    // CHATTER CONTENT
-                    $chatterarea.find(".o-mail-Chatter").css({
-                        overflowX: "hidden"
-                    });
-
-                    // LOG
-                    console.table({
-                        Mode: "AUTO ZOOM TO FIT",
-                        Screen: `${screenWidth} x ${screenHeight}`,
-                        AvailableWidth: availableWidth,
-                        Zoom: `${(finalZoom * 100).toFixed(1)}%`,
-                        ChatterWidth: chatterWidth
-                    });
-
-
-
                 }
-
             }
         }
     },

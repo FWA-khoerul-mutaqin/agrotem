@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "CDP Agrotem chatter display size specific user",
-    "version": "17.0.0.0.5",
+    "version": "17.0.0.0.4",
     "license": "OPL-1",
     "summary": "chatter move to buttom for specific user",
     "category": "Custom",
